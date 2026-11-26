@@ -10,6 +10,8 @@ from app.services.extract_tmpl import ExtractTmplService
 from app.services.field_parse import FieldParseService
 from app.services.row_quarantine import RowQuarantineService
 from app.services.parse_batch import ParseBatchService
+from app.services.closure_dispatch import ClosureDispatchService
+from app.services.field_correction import FieldCorrectionService
 from app.services.schema_sniff import SchemaSniffService
 from app.services.delimiter_rule import DelimiterRuleService
 from app.services.nested_flatten import NestedFlattenService
@@ -34,6 +36,8 @@ SERVICES: dict[str, BaseModuleService] = {
     "field_parse": FieldParseService(),
     "row_quarantine": RowQuarantineService(),
     "parse_batch": ParseBatchService(),
+    "closure_dispatch": ClosureDispatchService(),
+    "field_correction": FieldCorrectionService(),
     "schema_sniff": SchemaSniffService(),
     "delimiter_rule": DelimiterRuleService(),
     "nested_flatten": NestedFlattenService(),

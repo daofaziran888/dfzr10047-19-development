@@ -58,6 +58,8 @@ npm run dev
 | 字段解析 | `field_parse` | 解析字段 | 解析编号、关联批次、命中模板 |
 | 坏行隔离 | `row_quarantine` | 隔离行 | 隔离编号、关联批次、原始行号 |
 | 解析批次 | `parse_batch` | 批次记录 | 批次记录编号、关联投递批次、解析器标识 |
+| 闭合派修 | `closure_dispatch` | 派修单 | 派修单号、关联批次、派修行范围 |
+| 字段补正 | `field_correction` | 补正单 | 补正单号、关联批次、原始行号 |
 | 结构嗅探 | `schema_sniff` | 结构推断 | 嗅探编号、关联批次、样本行数 |
 | 分隔规则 | `delimiter_rule` | 规则条目 | 规则编号、适用格式、分隔符 |
 | 嵌套展平 | `nested_flatten` | 展平路径 | 展平编号、关联模板、原始路径 |
@@ -80,6 +82,23 @@ npm run dev
   `frontend/src/domain/<模块>.ts`，用于承载真实业务差异并维持36题位容量。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 闭合阻塞派修
+
+解析批次页的批次记录提供「闭合阻塞清单」入口（`/parse_batch/closure/<投递批次>`），
+由 `backend/app/routers/closure.py` 提供专用接口（先于通用资源路由注册）：
+
+- `GET /api/closure/blockers?batch=<批次>`：服务端核对真实缺字段与待复核隔离行，
+  待补字段与已有隔离分开展示，缺字段本身不计作未复核隔离。
+- `POST /api/closure/dispatch`：把选中的阻塞原行范围派修给坏行隔离，
+  派修单留存打开时的字段错误与隔离依据快照，后来的修复不改写原发现。
+- `POST /api/closure/correction`、`POST /api/closure/correction/{单号}/values`、
+  `POST /api/closure/dispatch/{单号}/values`：字段补正单与派修单是竞争同一原行的
+  两类工单，可提交不同的合法修订值，服务端只确认一个值，其余工单被接手；
+  回执重放不重复生效。
+- `POST /api/closure/claim`、`POST /api/closure/reinstate`：坏行隔离从阻塞清单
+  直接领办当前仍隔离的原行并回补，回补结论同步回闭合清单。
+- `POST /api/closure/close`：阻塞清空后按实际回补结果闭合批次。
 
 领域：数据工程
 子方向：数据采集、爬虫与RPA

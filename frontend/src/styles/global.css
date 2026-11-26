@@ -70,3 +70,17 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .analysis-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 12px 0; }
 .analysis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--brand); min-width: 24px; position: relative; transition: height 0.4s; }
 .analysis-bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+/* 闭合阻塞派修 */
+.board-section { margin-bottom: 16px; }
+.board-section h3 { font-size: 14px; margin: 0 0 8px; }
+.board-section h4 { font-size: 13px; margin: 12px 0 6px; }
+.board-message { font-size: 13px; color: var(--muted); }
+.receipt-banner { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #1d4ed8; }
+.order-chip { display: inline-block; border-radius: 10px; padding: 2px 8px; font-size: 12px; margin: 1px 4px 1px 0; border: 1px solid var(--border); }
+.order-chip.chip-ok { background: #ecfdf3; border-color: #bbf7d0; color: #15803d; }
+.order-chip.chip-pending { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+.order-chip.chip-muted { background: #f1f5f9; color: #64748b; }
+.evidence-list { display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; margin: 0 0 8px; }
+.evidence-list dt { color: var(--muted); font-size: 12px; }
+.evidence-list dd { margin: 0; font-size: 13px; }
+.create-field select { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; padding: 8px; }

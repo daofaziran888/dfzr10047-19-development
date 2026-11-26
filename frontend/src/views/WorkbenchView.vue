@@ -60,6 +60,15 @@
             >
               {{ action }}
             </button>
+            <button
+              v-if="meta.key === 'parse_batch'"
+              class="link"
+              type="button"
+              :data-testid="`closure-${row.id}`"
+              @click="openClosureBoard(row)"
+            >
+              闭合阻塞清单
+            </button>
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -95,6 +104,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 import {
   createEntry,
@@ -107,6 +117,7 @@ import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+const router = useRouter()
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
@@ -174,6 +185,12 @@ async function runAction(action: string, row: EntryRow) {
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '操作失败'
   }
+}
+
+function openClosureBoard(row: EntryRow) {
+  const batch = String(row['关联投递批次'] ?? '')
+  if (!batch) return
+  void router.push(`/parse_batch/closure/${encodeURIComponent(batch)}`)
 }
 
 async function reload() {

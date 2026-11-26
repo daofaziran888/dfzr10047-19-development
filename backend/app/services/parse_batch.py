@@ -7,6 +7,28 @@ from app.services.base import BaseModuleService
 from app.store import store
 
 
+def field_blockers_of(intake_batch: str) -> dict[str, list[dict[str, Any]]]:
+    """缺字段阻塞：字段解析部分失败且该行没有隔离登记的原行，按行号归组。
+
+    缺字段本身不计作未复核隔离；已有隔离登记的行由坏行隔离单独跟踪，
+    闭合阻塞清单把两类阻塞分开核对。
+    """
+    quarantined = {
+        str(r.get("原始行号"))
+        for r in store.rows("row_quarantine")
+        if r.get("关联批次") == intake_batch
+    }
+    blockers: dict[str, list[dict[str, Any]]] = {}
+    for row in store.rows("field_parse"):
+        if row.get("关联批次") != intake_batch or row.get("status") != "部分失败":
+            continue
+        line = str(row.get("解析行号") or "")
+        if not line or line in quarantined:
+            continue
+        blockers.setdefault(line, []).append(row)
+    return blockers
+
+
 class ParseBatchService(BaseModuleService):
     MODULE = "parse_batch"
     ENTITY = "批次记录"
@@ -27,6 +49,10 @@ class ParseBatchService(BaseModuleService):
             if row.get("关联投递批次") == intake_batch:
                 return row
         return None
+
+    def find_by_intake(self, intake_batch: str) -> dict[str, Any] | None:
+        """按投递批次号查批次记录，供闭合派修等跨模块服务核对。"""
+        return self._find_by_intake(intake_batch)
 
     def tally_from_field_parse(self, intake_batch: str) -> dict[str, int]:
         """从字段解析明细聚合行级统计：成功行数与部分失败行数。"""
@@ -96,6 +122,19 @@ class ParseBatchService(BaseModuleService):
             return False, (
                 f"批次 {intake_batch} 仍有 {quarantine_tally['unreviewed']} 行隔离未复核，"
                 f"不得闭合"
+            ), dict(batch)
+
+        field_blockers = field_blockers_of(intake_batch)
+        if field_blockers:
+            batch["批次状态"] = "存在隔离"
+            batch["status"] = "存在隔离"
+            batch["pending"] = True
+            batch["abnormal"] = True
+            lines = sorted(
+                field_blockers, key=lambda x: int(x) if x.isdigit() else 0)
+            return False, (
+                f"批次 {intake_batch} 仍有 {len(field_blockers)} 行缺字段待补正"
+                f"（行号 {lines}），不得闭合"
             ), dict(batch)
 
         ok, _msg, _row = self.refresh_batch_counts(intake_batch)
